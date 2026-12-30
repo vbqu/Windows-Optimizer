@@ -132,12 +132,17 @@ func refresh() {
 		set(status, "Loaded current settings. Only reviewed changes will be applied.")
 	}
 }
+
+var measurements comparison
+var summary, capture uintptr
+
 func layout() {
 	heading = font(33, 700)
 	bold = font(21, 650)
 	normal = font(18, 400)
-	label("Windows Optimizer", 24, 14, 500, 44, heading)
-	label("LOCAL   /   by vbqu", 663, 26, 170, 25, normal)
+	label("Windows Optimizer", 24, 14, 370, 44, heading)
+	label("2.0   /   by vbqu", 663, 26, 170, 25, normal)
+	button("GPU snapshot", 460, 16, 167, 36)
 	metrics = label(meters(), 26, 64, 808, 30, normal)
 	label("01    Desktop effects", 26, 108, 360, 29, bold)
 	label("Checked effects are enabled.", 26, 140, 365, 25, normal)
@@ -159,10 +164,16 @@ func layout() {
 	for i, l := range links {
 		button(l.name, 436+uintptr(i%2)*194, 332+uintptr(i/2)*40, 184, uintptr(20+i))
 	}
-	status = label("", 26, 470, 800, 33, normal)
-	button("Undo last change", 26, 518, 181, 12)
-	button("Backup folder", 220, 518, 148, 13)
-	button("Review && apply", 619, 518, 195, 14)
+	button("Gaming", 26, 468, 120, 31)
+	button("Performance", 155, 468, 145, 32)
+	button("Battery saver", 309, 468, 145, 33)
+	capture = control("BUTTON", "Baseline", 475, 468, 139, 34, 34, 0x10000, normal)
+	button("Reset readings", 624, 468, 190, 35)
+	summary = label("Compare CPU and RAM using the same workload before and after a change.", 26, 514, 805, 28, normal)
+	status = label("", 26, 550, 800, 33, normal)
+	button("Undo last change", 26, 593, 181, 12)
+	button("Backup folder", 220, 593, 148, 13)
+	button("Review && apply", 619, 593, 195, 14)
 	refresh()
 }
 func review() {
@@ -259,6 +270,40 @@ func command(id int) {
 	busy = true
 	defer func() { busy = false }()
 	switch id {
+	case 36:
+		if !measurements.running {
+			showGPU()
+		}
+	case 31, 32, 33:
+		if measurements.running {
+			return
+		}
+		refresh()
+		for i := 0; i < 5; i++ {
+			if available[i] {
+				tick(i, false)
+			}
+		}
+		if id != 31 && available[power] {
+			send.Call(combo, 0x14e, uintptr(id-30), 0)
+		}
+		if id == 32 && available[5] {
+			tick(5, false)
+		}
+		set(status, "Profile staged. Check the power plan and selected effects before applying.")
+	case 34:
+		if measurements.running {
+			return
+		}
+		measurements.start()
+		meters()
+		enabled(capture, false)
+		set(summary, "Sampling for about ten seconds. Repeat the same workload in both runs.")
+	case 35:
+		measurements = comparison{}
+		enabled(capture, true)
+		set(capture, "Baseline")
+		set(summary, "Readings cleared.")
 	case 10:
 		for i := 0; i < 5; i++ {
 			if available[i] {
@@ -269,7 +314,9 @@ func command(id int) {
 	case 11:
 		refresh()
 	case 12:
-		undo()
+		if !measurements.running {
+			undo()
+		}
 	case 13:
 		if err := os.MkdirAll(folder, 0700); err != nil {
 			dialog(err.Error(), false)
@@ -277,7 +324,9 @@ func command(id int) {
 			open(folder)
 		}
 	case 14:
-		review()
+		if !measurements.running {
+			review()
+		}
 	default:
 		if id >= 20 && id < 20+len(links) {
 			open(links[id-20].uri)
@@ -294,12 +343,21 @@ func proc(hwnd uintptr, msg uint32, w, l uintptr) uintptr {
 	case 0x113:
 		if metrics != 0 {
 			set(metrics, meters())
+			if measurements.running {
+				set(summary, measurements.record(latestSample))
+				if !measurements.running {
+					enabled(capture, true)
+					if measurements.baseline != nil {
+						set(capture, "Compare")
+					}
+				}
+			}
 		}
 		return 0
 	case 0x138:
 		gdi.NewProc("SetBkColor").Call(w, 0x261d15)
 		color := uintptr(0xfaf8f5)
-		if l == metrics || l == status {
+		if l == metrics || l == status || l == summary {
 			color = 0xc9f395
 		}
 		gdi.NewProc("SetTextColor").Call(w, color)
@@ -343,9 +401,16 @@ func main() {
 	if ok == 0 {
 		panic(er)
 	}
-	root, _, er = create.Call(0, uintptr(unsafe.Pointer(cls.Name)), uintptr(unsafe.Pointer(str("Windows Optimizer"))), 0x02ca0000, 0x80000000, 0, 862, 620, 0, 0, instance, 0)
+	root, _, er = create.Call(0, uintptr(unsafe.Pointer(cls.Name)), uintptr(unsafe.Pointer(str("Windows Optimizer"))), 0x02ca0000, 0x80000000, 0, 862, 690, 0, 0, instance, 0)
 	if root == 0 {
 		panic(er)
+	}
+	// Request rounded corners, dark title bar and Mica where supported.
+	dwm := systemLibrary("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+	if dwm.Find() == nil {
+		for id, v := range map[uintptr]uint32{20: 1, 33: 2, 38: 2} {
+			dwm.Call(root, id, uintptr(unsafe.Pointer(&v)), 4)
+		}
 	}
 	layout()
 	user.NewProc("ShowWindow").Call(root, 1)

@@ -119,3 +119,45 @@ func TestInvalidBackup(t *testing.T) {
 		}
 	}
 }
+
+func TestComparison(t *testing.T) {
+	c := comparison{}
+	c.start()
+	for i := 0; i < 5; i++ {
+		c.record(reading{float64(i), 50})
+	}
+	if c.baseline == nil || c.baseline.cpu != 2 || c.running {
+		t.Fatal(c)
+	}
+	c.start()
+	var s string
+	for i := 0; i < 5; i++ {
+		s = c.record(reading{20, 55})
+	}
+	if !strings.Contains(s, "2.0% → 20.0%") || c.baseline.cpu != 2 {
+		t.Fatal(s)
+	}
+	c.start()
+	c.record(reading{-1, 60})
+	if c.running {
+		t.Fatal("missing counters")
+	}
+}
+func TestInstall(t *testing.T) {
+	d := t.TempDir()
+	src := filepath.Join(d, "source")
+	menu := filepath.Join(d, "Start")
+	dest := filepath.Join(d, "Program")
+	if err := os.WriteFile(src, []byte("fixture"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := install(src, dest, menu); err != nil {
+		t.Fatal(err)
+	}
+	if b, e := os.ReadFile(filepath.Join(dest, "WindowsOptimizer.exe")); e != nil || string(b) != "fixture" {
+		t.Fatal(e)
+	}
+	if b, e := os.ReadFile(filepath.Join(menu, "Windows Optimizer.cmd")); e != nil || !strings.Contains(string(b), "vbqu\\Windows Optimizer\\WindowsOptimizer.exe") {
+		t.Fatal(string(b), e)
+	}
+}

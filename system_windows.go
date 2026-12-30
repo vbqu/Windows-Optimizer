@@ -89,13 +89,17 @@ func (windows) write(k int, v value) error {
 
 var lastTotal, lastIdle uint64
 
+var latestSample reading
+
 func meters() string {
+	latestSample = reading{-1, -1}
 	cpu, ram, disk := "Sampling...", "Unavailable", "Unavailable"
 	var idle, k, u uint64
 	ok, _, _ := kernel.NewProc("GetSystemTimes").Call(uintptr(unsafe.Pointer(&idle)), uintptr(unsafe.Pointer(&k)), uintptr(unsafe.Pointer(&u)))
 	if ok != 0 {
 		total := k + u
 		if lastTotal != 0 && total > lastTotal && idle >= lastIdle && idle-lastIdle <= total-lastTotal {
+			latestSample.cpu = 100 * (1 - float64(idle-lastIdle)/float64(total-lastTotal))
 			cpu = fmt.Sprintf("%.0f%% busy", 100*(1-float64(idle-lastIdle)/float64(total-lastTotal)))
 		}
 		lastIdle, lastTotal = idle, total
@@ -107,6 +111,7 @@ func meters() string {
 	m.Size = uint32(unsafe.Sizeof(m))
 	ok, _, _ = kernel.NewProc("GlobalMemoryStatusEx").Call(uintptr(unsafe.Pointer(&m)))
 	if ok != 0 {
+		latestSample.ram = float64(m.Used)
 		ram = fmt.Sprintf("%d%% used  ·  %.1f GiB free", m.Used, float64(m.Bytes[1])/(1<<30))
 	}
 	var free, total uint64
