@@ -64,9 +64,42 @@ with sync_playwright() as pw:
     click('tab0')
     click('gpu')
     assert p.inner_text('#desc2') == 'Monitoring off'
+    click('discard')
+    click('tab6')
+    p.select_option('#ratio','4:3')
+    assert p.locator('#mode option').count()==3
+    p.select_option('#mode','1280x960@144')
+    click('colorVivid')
+    assert p.input_value('#saturation')=='130'
+    if os.getenv('SCREENSHOT'):
+        p.evaluate("Promise.all(document.getAnimations().map(a=>a.finished))")
+        p.wait_for_function("!document.getElementById('toast').textContent",timeout=6000)
+        p.screenshot(path='gaming.png' ,full_page=True)
+    click('gameTest')
+    click('gameKeep')
+    assert p.is_disabled('#saturation')
+    click('gameRestore')
+    assert p.input_value('#saturation')=='100'
+    click('colorCrisp')
+    click('gameTest')
+    p.keyboard.press('Escape')
+    p.wait_for_function("document.getElementById('contrast').value==='100'")
+    click('colorShadows')
+    click('gameTest')
+    p.wait_for_function("!document.getElementById('modal').open && document.getElementById('brightness').value==='0'", timeout=19000)
+    p.select_option('#fps','240')
+    p.select_option('#gamma','2.2')
+    p.select_option('#vsync','Off')
+    p.select_option('#chunks','8')
+    data=b'maxFps:60\r\nenableVsync:true\r\nrenderDistance:16\r\nother:key\r\n'
+    p.set_input_files('#mcFile',{'name':'options.txt','mimeType':'text/plain','buffer':data})
+    for key,expected in [('mcSave',b'maxFps:240\r\nenableVsync:false\r\nrenderDistance:8\r\nother:key\r\n'),('csSave',b'fps_max 240\nr_fullscreen_gamma 2.2\n')]:
+        with p.expect_download() as event:
+            click(key)
+        assert event.value.path().read_bytes()==expected
     for w in (360,390,768,1024,1280):
         p.set_viewport_size({'width':w,'height':800})
-        for i in range(6):
+        for i in range(7):
             click('tab'+str(i))
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),(w,i)
     assert not errors,errors

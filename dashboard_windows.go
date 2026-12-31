@@ -15,6 +15,10 @@ import (
 )
 
 func launchDashboard(setup bool) bool {
+	jobs := make(chan gameJob)
+	finished := make(chan struct{})
+	go func() { gameWorker(jobs); close(finished) }()
+	defer func() { close(jobs); <-finished }()
 	return serveDashboard(func(q request) (result, error) {
 		if q.Action == "init" {
 			if setup {
@@ -42,6 +46,19 @@ func launchDashboard(setup bool) bool {
 				return nil, fmt.Errorf("Installation canceled")
 			}
 			return result{}, install(self, dir, filepath.Join(roaming, "Microsoft", "Windows", "Start Menu", "Programs"))
+		}
+		switch q.Action {
+		case "gameModes":
+			cur, list, e := modes()
+			keys := []string{}
+			for key := range list {
+				keys = append(keys, key)
+			}
+			return result{"current": cur.key(), "modes": keys}, e
+		case "gameTest", "gameKeep", "gameRestore":
+			done := make(chan error, 1)
+			jobs <- gameJob{q, done}
+			return result{}, <-done
 		}
 		return dashboardAction(q)
 	}, func(url string) bool {
@@ -126,6 +143,12 @@ func dashboardAction(q request) (result, error) {
 			open("ms-settings:privacy-feedback")
 		} else if q.Target == 7 {
 			open("ms-settings:privacy")
+		} else if q.Target == 9 {
+			open("ms-settings:gaming-gamedvr")
+		} else if q.Target == 10 {
+			open("ms-settings:display")
+		} else if q.Target == 11 {
+			open("ms-settings:display-advanced")
 		} else if q.Target == 8 {
 			if e := os.MkdirAll(folder, 0700); e != nil {
 				return nil, e

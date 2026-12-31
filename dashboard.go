@@ -18,6 +18,7 @@ var page []byte
 
 type request struct {
 	Action      string
+	Game        gameOptions
 	Effects     []bool
 	Extra       []bool
 	Plan, Floor int

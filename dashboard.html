@@ -658,6 +658,21 @@
         transition: none !important;
       }
     }
+    .gamegrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .gamegrid .panel + .panel {margin:0}
+    .gamegrid h3 {margin:18px 0}
+    .gamegrid .setting {flex-wrap:wrap}
+    .gamegrid select {max-width:100%}
+    .gamebar {margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .gamebar .items {margin:0}
+    .gamegrid summary {cursor:pointer;color:#96baff;margin-top:18px}
+    .swatches {height:60px;border-radius:10px;background:linear-gradient(90deg,transparent 58%,#fff5),linear-gradient(115deg,#182035 12%,#1e50d0 12% 24%,#22abd1 24% 36%,#2abd90 36% 48%,#ffbc38 48% 60%,#ef5158 60% 72%,#9145d6 72% 84%,#eee 84%)}
+    .tune {display:grid;align-items:center;grid-template-columns:86px minmax(0,1fr) 44px;gap:12px;margin:16px 0 0;text-transform:capitalize}
+    .tune input {width:100%;margin:0;accent-color:#6196ff;cursor:pointer}
+    .tune input:before {display:none}
+    .tune output {text-align:right;color:#9ebfff;font-variant-numeric:tabular-nums}
+    @media(max-width:980px){.gamegrid{grid-template-columns:1fr}}
+    @media(max-width:600px){aside nav{overflow-x:auto}aside nav button{padding:7px}}
   </style>
   <body>
     <div id="app"></div>
@@ -749,6 +764,7 @@
           "Compare",
           "Toolbox",
           "Recovery",
+          "Gaming",
         ],
         labels = [
           "Animate controls inside windows",
@@ -778,6 +794,7 @@
           "Diagnostics",
           "App permissions",
           "Backup folder",
+          "Captures", "Display", "Refresh rate",
         ];
       const extraActions = [
         ["Pointer shadow", "Remove pointer shadow", "Show pointer shadow"],
@@ -1067,6 +1084,164 @@
           "</select></label>"
         );
       }
+      const game = {mode:"", saturation:100, contrast:100, brightness:0};
+      let display = {current:"", modes:[]}, kept=false, countdown, mcText="";
+      const prefs = {ratio:"All", fps:"144", vsync:"Keep", chunks:"Keep", particles:"Keep", gamma:"Keep"};
+      const limits = {saturation:[50,160],contrast:[80,125],brightness:[-12,12]};
+      const colors = {Neutral:[100,100,0],Vivid:[130,108,0],Shadows:[108,92,6],Crisp:[115,115,2]};
+      const modeParts = m => m.split(/[x@]/).map(Number);
+      function ratio(m) {
+        const [w,h]=modeParts(m);
+        return ({"1.33":"4:3","1.78":"16:9","1.60":"16:10","1.25":"5:4"})[(w/h).toFixed(2)] || "Other";
+      }
+      const modeLabel = m => m.replace("x"," × ").replace("@"," · ")+" Hz";
+      function pick(k,label,values,current,format=String) {
+        return `<label class="setting">${label}<select id="${k}" data-game="${k}">${values.map(v =>
+          `<option value="${v}" ${String(v)===current?"selected":""}>${format(v)}</option>`).join("")}</select></label>`;
+      }
+      function gaming() {
+        const choices=display.modes.filter(m=>prefs.ratio==="All"||ratio(m)===prefs.ratio);
+        return `<div class="gamegrid">
+          <section class="panel">${heading("Resolution & refresh",btn("gameRefresh","Refresh",null,"link"))}
+            <p>Current · ${display.current?modeLabel(display.current):"Unavailable"}</p>
+            ${pick("ratio","Aspect ratio",["All","4:3","5:4","16:10","16:9","Other"],prefs.ratio)}
+            ${pick("mode","Display mode",["",...choices],game.mode,m=>m?modeLabel(m):"Keep current")}
+            <p>${!choices.length?"No matching modes. Use one landscape monitor or change the filter.": "Only modes reported by your primary display are listed."}</p>
+            <details><summary>Stretch 4:3 without black bars</summary>
+            <p>Choose 4:3 and a supported mode like 1280 × 960. Match the resolution in your game and use fullscreen.</p>
+            <p><b>NVIDIA</b> · Adjust desktop size and position → Full-screen → GPU.</p>
+            <p><b>AMD</b> · Display → GPU Scaling → Full panel. Availability depends on your display connection.</p></details>
+          </section>
+          <section class="panel">${heading("Color tuning")}
+            <div class="swatches" id="swatches"></div>
+            <div class="items">${Object.keys(colors).map(k=>btn("color"+k,k)).join("")}</div>
+            ${Object.entries(limits).map(([k,[min,max]])=>`<label class="tune">${k}<input type="range" min="${min}" max="${max}" id="${k}" value="${game[k]}"><output id="out${k}">${game[k]}%</output></label>`).join("")}
+          </section></div>
+          <section class="panel gamebar">
+            <div><h2>${kept?"Session active":"Display test"}</h2><p>${demo?"Demo only. No desktop changes.":"Desktop-wide filter. Exclusive fullscreen or HDR may ignore it."} Changes revert on Exit.</p></div>
+            <div class="items">${btn("gameRestore","Restore",5)}${btn("gameTest","Test for 15s",null,"primary",kept)}</div>
+          </section>
+          <section class="panel">${heading("FPS & game settings")}
+            <p>Export game files separately. Optimize applies only your Windows selections.</p>
+            ${pick("fps","Frame limit",["60","75","90","120","144","165","180","200","240","Unlimited"],prefs.fps,v=>v==="Unlimited"?v:v+" FPS")}
+            <div class="gamegrid">
+              <div><h3>Minecraft Java</h3>
+                ${pick("vsync","VSync",["Keep","On","Off"],prefs.vsync)}
+                ${pick("chunks","Render distance",["Keep","4","6","8","12","16","24","32"],prefs.chunks)}
+                ${pick("particles","Particles",["Keep","All","Decreased","Minimal"],prefs.particles)}
+                <p>Close Minecraft. Load options.txt locally and save a copy. Back up the original before replacing it.</p>
+                <div class="items"><input hidden type="file" id="mcFile" accept=".txt">${btn("mcLoad","Load options.txt")}${btn("mcSave","Export copy",null,"primary",!mcText)}</div>
+              </div>
+              <div><h3>Counter-Strike 2</h3>
+                ${pick("gamma","Fullscreen gamma",["Keep","1.8","2.0","2.2","2.4","2.6"],prefs.gamma)}
+                <pre>${csConfig()}</pre><p>Save in game/csgo/cfg. At the main menu, run <b>exec vbqu</b> in the console.</p>
+                <div class="items">${btn("csSave","Export vbqu.cfg",null,"primary")}</div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">${heading("Windows gaming settings")}
+          <div class="items">${[2,3,9,10,11].map(i=>shortcut(i)).join("")}</div></section>`;
+      }
+      function tint(){
+        if(!$("swatches"))return;
+        $("swatches").style.filter=kept&&!demo?"none":
+          `saturate(${game.saturation}%) contrast(${game.contrast}%) brightness(${100+game.brightness}%)`;
+      }
+      function csConfig(){
+        return "fps_max "+(prefs.fps==="Unlimited"?0:prefs.fps)+"\n"+
+          (prefs.gamma==="Keep"?"":"r_fullscreen_gamma "+prefs.gamma+"\n");
+      }
+      function minecraft(text){
+        const values={maxFps:prefs.fps==="Unlimited"?260:prefs.fps};
+        if(prefs.vsync!=="Keep")values.enableVsync=prefs.vsync==="On";
+        if(prefs.chunks!=="Keep")values.renderDistance=prefs.chunks;
+        if(prefs.particles!=="Keep")values.particles=["All","Decreased","Minimal"].indexOf(prefs.particles);
+        for(const [k,v] of Object.entries(values)){
+          const re=new RegExp("^"+k+":[^\\r\\n]*","gm");
+          if(text.match(re)?.length!==1)throw Error("Expected one "+k+" entry. Check the game version.");
+          text=text.replace(re,k+":"+v);
+        }
+        return text;
+      }
+      function downloadConfig(name,text){
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));
+        a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      }
+      async function refreshModes(){
+        display=demo?{current:"1920x1080@144",modes:["1920x1080@144","1920x1080@60","1280x960@144","1280x960@60","1280x720@144","1440x900@60","1280x1024@60"]}:await api("gameModes");
+        display.modes.sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).reverse();
+        if(!display.modes.includes(game.mode))game.mode="";
+      }
+      async function gameAction(a){
+        if(a.startsWith("color")){
+          [game.saturation,game.contrast,game.brightness]=colors[a.slice(5)];
+        }else if(a==="mcLoad"){ $("mcFile").click();return }
+        else if(a==="mcSave")return downloadConfig("options.txt",minecraft(mcText));
+        else if(a==="csSave")return downloadConfig("vbqu.cfg",csConfig());
+        else if(a==="gameRefresh")await refreshModes();
+        else if(a==="gameTest"){
+          if(kept)return;
+          if((!game.mode||game.mode===display.current)&&game.contrast===100&&game.brightness===0&&game.saturation===100)
+            throw Error("Select a mode or adjust the colors first.");
+          if(!demo)await api(a,{game});
+          const end=Date.now()+15000;
+          $("modal").innerHTML=`<h2>${demo?"Simulated test":"Keep these settings?"}</h2>
+            <p>Restoring in <b id="seconds">15</b> seconds. Keep applies until Exit.</p>
+            <div class="items">${btn("gameRestore","Revert") + btn("gameKeep","Keep",null,"primary")}</div>`;
+          $("modal").showModal();
+          countdown=setInterval(()=>{
+            const n=Math.max(0,Math.ceil((end-Date.now())/1000));
+            $("seconds").textContent=n;
+            if(!n&&!busy)$("modal").querySelector("[data-do=gameRestore]").click();
+          },200);
+          return;
+        }else{
+          clearInterval(countdown);
+          $("modal").close();
+          if(!demo){
+            try { await api(a); }
+            catch(err) {
+              if(a==="gameKeep")await api("gameRestore");
+              throw err;
+            }
+          }
+          kept=a==="gameKeep";
+          if(!kept)Object.assign(game,{mode:"",saturation:100,contrast:100,brightness:0});
+          await refreshModes();
+        }
+        draw();
+      }
+      $("modal").addEventListener("cancel",e=>{
+        if($("seconds")&&$("modal").querySelector("[data-do=gameRestore]")){
+          e.preventDefault();$("modal").querySelector("button").click();
+        }
+      });
+      document.addEventListener("input",e=>{
+        const k=e.target.id;
+        if(Object.hasOwn(limits,k)){
+          game[k]=+e.target.value;$("out"+k).textContent=game[k]+"%";tint();
+        }
+      });
+      document.addEventListener("change",async e=>{
+        const k=e.target.dataset.game;
+        if(k){
+          if(k==="mode")game.mode=e.target.value;
+          else {prefs[k]=e.target.value;if(k==="ratio")game.mode=""}
+          draw();
+        }
+        if(e.target.id==="mcFile"){
+          const file=e.target.files[0];mcText="";
+          try{
+            if(!file||file.name.toLowerCase()!=="options.txt"||file.size>1048576)throw Error("Choose options.txt under 1 MB.");
+            const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+            if(!/^maxFps:\d+\r?$/m.test(text))throw Error("No Minecraft Java frame limit found.");
+            mcText=text;notify("Options loaded locally.");
+          }catch(err){notify(err.message)}
+          draw();
+        }
+      });
+
       function content() {
         switch (tab) {
           case 0:
@@ -1135,6 +1310,7 @@
                 .join("") +
               "</div></section>"
             );
+          case 6: return gaming();
           case 5:
             return (
               '<section class="panel">' +
@@ -1151,22 +1327,22 @@
           "<aside>" +
           brand +
           "<nav><small>Workspace</small>" +
-          names
+          [0,6,1,2,3,4,5]
             .map(
-              (n, i) =>
+              (i) =>
                 (i === 4 ? "<small>System</small>" : "") +
                 '<button title="' +
-                n +
+                names[i] +
                 '" aria-label="' +
-                n +
+                names[i] +
                 '" class="' +
                 (tab === i ? "active" : "") +
                 '" data-do="tab' +
                 i +
                 '">' +
-                icon(i) +
+                icon(i===6?13:i) +
                 "<span>" +
-                n +
+                names[i] +
                 "</span></button>",
             )
             .join("") +
@@ -1195,7 +1371,12 @@
           "Measure before and after a change.",
           "Inspect this PC and open Windows settings.",
           "Manage local backups.",
+          "Display, color and game profiles.",
         ][tab];
+        if (tab === 6) {
+          tint();
+          document.querySelectorAll(".gamegrid:first-child select,.tune input,[data-do^=color]").forEach(el=>el.disabled=kept);
+        }
         if (tab === 3) $("result").textContent = comparison;
         if (tab === 4) $("report").textContent = report;
         if (tab !== 0) return;
@@ -1308,7 +1489,9 @@
           "</section></div>";
       }
       async function act(a) {
+        if (/^(game|color|mc|csSave)/.test(a)) return gameAction(a);
         if (a.startsWith("tab")) {
+          if(a==="tab6")await refreshModes();
           tab = +a.slice(3);
           draw();
           return;
@@ -1318,6 +1501,7 @@
           draw();
           return;
         }
+        if (a.startsWith("open") && demo) return notify("Available in the Windows app.");
         if (a.startsWith("open")) return api("open", { target: +a.slice(4) });
         switch (a) {
           case "stage":
@@ -1404,6 +1588,7 @@
             );
             return;
           case "quit":
+            if (!demo && kept) await api("gameRestore");
             await api("quit");
             stopped = true;
             center("<h2>Session ended</h2><p>You can close this window.</p>");

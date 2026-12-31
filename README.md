@@ -18,6 +18,25 @@ For live data, run **WindowsOptimizer.exe**. It starts a temporary local interfa
 
 **Setup.exe** opens a matching installation screen and asks for Windows confirmation before writing the application and Start menu launcher. Keep the filename unchanged.
 
+## Gaming
+
+![Gaming tab with a simulated 1280 × 960 display and Vivid color profile](gaming.png)
+
+### Try a resolution or color filter
+
+1. Open **Gaming** and filter by aspect ratio. Pick a resolution and refresh rate reported by Windows, or keep the current mode. Mode changes require one landscape display in a standard 32-bit mode. The game can override your desktop resolution.
+2. Choose **Neutral**, **Vivid**, **Shadows** or **Crisp**, or adjust saturation, contrast and brightness. The swatches approximate the result. The filter uses the Windows Magnification API across the desktop. Try a borderless window if exclusive fullscreen bypasses it. HDR and existing accessibility filters can affect availability or results.
+3. Click **Test for 15s**. Choose **Keep** to continue for this session. **Revert**, Escape or a timeout requests restoration. The Windows process runs the timeout independently of the page. **Restore** ends a kept session. Use **Exit** before closing the app. A crash or driver failure can prevent restoration. Use Windows Display settings or sign out if needed.
+
+For stretched 4:3, choose a supported mode and match it in the game's fullscreen settings. Set scaling in the GPU driver. On NVIDIA, use **Adjust desktop size and position → Full-screen**. On AMD, enable **GPU Scaling → Full panel**. The app does not force unsupported modes or change driver settings.
+
+### Export FPS settings
+
+- **Minecraft Java** — Close the game and load its existing options.txt. Choose a cap, VSync, render distance and particles. Export a copy, back up your original, and replace it manually in the correct instance folder. Only existing keys are changed. Some game versions and mods use other formats or round frame limits.
+- **Counter-Strike 2** — Export vbqu.cfg with a frame cap and optional fullscreen gamma. Save it under game/csgo/cfg and run `exec vbqu` in the developer console at the main menu. Record your previous settings first.
+
+Exports stay local and do not install themselves. **Optimize** and **Recovery** cover the original desktop and power settings. Gaming uses its own temporary test and file exports. A frame limit is a ceiling, and no FPS gain is guaranteed.
+
 ## Toolbox
 
 Open **Toolbox** to switch views without losing staged changes. Select **Overview** to return.
