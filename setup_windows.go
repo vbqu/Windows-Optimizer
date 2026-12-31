@@ -21,6 +21,9 @@ func init() {
 	if err != nil || !strings.EqualFold(filepath.Base(self), "Setup.exe") {
 		return
 	}
+	if launchDashboard(true) {
+		os.Exit(0)
+	}
 	local, roaming := os.Getenv("LOCALAPPDATA"), os.Getenv("APPDATA")
 	if !filepath.IsAbs(local) || !filepath.IsAbs(roaming) {
 		setupDialog("Cannot locate your Windows profile.", 16)

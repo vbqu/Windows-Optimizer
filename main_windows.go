@@ -1,4 +1,4 @@
-// Native x64 Win32 interface. No browser engine or background service.
+// Windows entry point and classic Win32 interface.
 package main
 
 import (
@@ -72,7 +72,7 @@ func set(h uintptr, s string) {
 func dialog(text string, ask bool) bool {
 	flags := uintptr(0x40)
 	if ask {
-		flags = 0x124
+		flags = 0x10124
 	}
 	r, _, _ := user.NewProc("MessageBoxW").Call(root, uintptr(unsafe.Pointer(str(text))), uintptr(unsafe.Pointer(str("Windows Optimizer"))), flags)
 	return r == 6
@@ -144,7 +144,7 @@ func layout() {
 	bold = font(21, 650)
 	normal = font(18, 400)
 	label("Windows Optimizer", 24, 14, 370, 44, heading)
-	label("2.1   /   vbqu", 705, 26, 120, 25, normal)
+	label("3.0   /   vbqu", 705, 26, 120, 25, normal)
 	button("GPU snapshot", 385, 16, 148, 36)
 	toolButton = control("BUTTON", "Toolbox", 542, 16, 148, 34, 69, 0x10000, normal)
 	metrics = label(meters(), 26, 64, 808, 30, normal)
@@ -412,6 +412,9 @@ func main() {
 		return
 	}
 	defer kernel.NewProc("CloseHandle").Call(mutex)
+	if (len(os.Args) < 2 || os.Args[1] != "--classic") && launchDashboard(false) {
+		return
+	}
 	brush, _, _ = gdi.NewProc("CreateSolidBrush").Call(0x261d15)
 	cursor, _, _ := user.NewProc("LoadCursorW").Call(0, 32512)
 	icon, _, _ := user.NewProc("LoadIconW").Call(0, 32512)

@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Windows Optimizer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e14;
+      --edge: #ffffff12;
+      --muted: #99a5b8;
+      --metal: #151a23;
+      --blue: #85aeff;
+    }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 68% 0, #19223466, transparent 58%), var(--bg);
+      color: #f4f7ff;
+      font:
+        14px/1.45 "Segoe UI",
+        Arial,
+        sans-serif;
+      min-height: 100vh;
+    }
+    button,
+    select {
+      cursor: pointer;
+      border: 1px solid var(--edge);
+      border-radius: 9px;
+      padding: 10px 15px;
+      font: inherit;
+      font-weight: 500;
+      color: inherit;
+      background: #ffffff08;
+      transition: 0.18s;
+    }
+    button:hover:enabled,
+    select:hover {
+      background: #ffffff15;
+      border-color: #ffffff30;
+    }
+    button:active:enabled {
+      transform: scale(0.97);
+    }
+    button:disabled,
+    input:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .primary {
+      background: #477bf7;
+      color: white;
+      border-color: #78a6ff70;
+      box-shadow: 0 3px 14px #1651ff1f;
+    }
+    .primary:hover:enabled {
+      background: #588dff;
+    }
+    svg {
+      width: 19px;
+      height: 19px;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .flex,
+    button,
+    .brand,
+    header,
+    .metric,
+    .setting {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .split,
+    header,
+    .setting {
+      justify-content: space-between;
+    }
+    aside {
+      background: #10141cf2;
+      border-right: 1px solid var(--edge);
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 228px;
+      display: flex;
+      flex-direction: column;
+      padding: 30px 16px 21px;
+      overflow: auto;
+    }
+    .brand {
+      font-size: 16px;
+      letter-spacing: -0.4px;
+      font-weight: 650;
+      margin: 0 4px 44px;
+      line-height: 1.13;
+    }
+    .brand small {
+      font-size: 12px;
+      display: block;
+      margin-top: 4px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      background: linear-gradient(140deg, #87c5ff, #2762ff 75%);
+      box-shadow:
+        inset 0 1px 2px #ffffff90,
+        0 4px 16px #2560ff2b;
+      border-radius: 11px;
+    }
+    .mark svg {
+      width: 25px;
+      height: 25px;
+    }
+    nav button,
+    aside > button {
+      width: 100%;
+      margin-bottom: 5px;
+      text-align: left;
+      background: none;
+      border-color: transparent;
+      color: #aab4c6;
+      gap: 13px;
+      padding: 12px;
+    }
+    nav button.active {
+      background: #507cff21;
+      color: #94baff;
+      border-color: #6594ff24;
+    }
+    nav small,
+    .eyebrow {
+      display: block;
+      color: #808da4;
+      font-size: 10px;
+      letter-spacing: 1.6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 0 12px 12px;
+    }
+    nav small:nth-of-type(2) {
+      margin-top: 30px;
+    }
+    aside .bottom {
+      margin-top: auto;
+      padding: 30px 12px 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    small,
+    p,
+    .muted {
+      color: var(--muted);
+    }
+    small {
+      font-size: 12px;
+    }
+    p {
+      margin: 6px 0;
+      line-height: 1.55;
+    }
+    main {
+      margin-left: 228px;
+      padding: 32px clamp(22px, 3.2vw, 60px) 36px;
+      max-width: 1530px;
+    }
+    header {
+      margin-bottom: 25px;
+    }
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      letter-spacing: -0.55px;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    header p {
+      margin: 3px 0 0;
+      font-size: 13px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 6px 11px;
+      background: #67e7bc0d;
+      border: 1px solid #67e7bc22;
+      color: #74e9c2;
+      border-radius: 24px;
+      white-space: nowrap;
+    }
+    .badge:before {
+      display: inline-block;
+      content: "";
+      height: 6px;
+      width: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+      margin-right: 8px;
+      vertical-align: 2px;
+    }
+    .demo {
+      background: #ffbf570d;
+      color: #ffca79;
+      border-color: #ffbf5722;
+    }
+    .panel,
+    .hero {
+      border: 1px solid var(--edge);
+      background: linear-gradient(125deg, #181e29eb, #131821e6);
+      border-radius: 17px;
+      overflow: hidden;
+      padding: 22px;
+      box-shadow: 0 6px 22px #0001;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .stat {
+      position: relative;
+      padding: 18px 20px 14px;
+      color: var(--accent);
+    }
+    .stat .metric {
+      font-size: 13px;
+      font-weight: 500;
+      color: #d9e2f2;
+    }
+    .metric svg {
+      color: var(--accent);
+    }
+    .stat strong {
+      font-size: 31px;
+      color: white;
+      font-weight: 550;
+      letter-spacing: -1px;
+      display: inline-block;
+      margin: 9px 0 2px;
+    }
+    .stat small {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chart {
+      width: 52%;
+      height: 62px;
+      position: absolute;
+      right: 13px;
+      top: 31px;
+      overflow: visible;
+    }
+    .hero {
+      margin: 20px 0;
+      position: relative;
+      isolation: isolate;
+      padding: 25px 28px;
+      background:
+        radial-gradient(ellipse at 78% 60%, #236eff48, transparent 49%),
+        linear-gradient(108deg, #172748, #111b33 80%);
+      border-color: #538cff39;
+    }
+    .hero .eyebrow {
+      margin: 0;
+      color: #9ebfff;
+    }
+    .hero h2 {
+      font-size: 29px;
+      letter-spacing: -1px;
+      margin: 9px 0 2px;
+    }
+    .hero p {
+      color: #b4c3db;
+      margin-bottom: 22px;
+      max-width: 58%;
+    }
+    .hero svg.art {
+      position: absolute;
+      height: 110%;
+      width: 48%;
+      right: 0;
+      top: -5%;
+      z-index: -1;
+    }
+    .tabs {
+      background: #080f208f;
+      display: flex;
+      padding: 4px;
+      border-radius: 11px;
+      width: max-content;
+      max-width: 100%;
+      flex-wrap: wrap;
+      border: 1px solid #ffffff0f;
+    }
+    .tabs button {
+      background: none;
+      border: none;
+      color: #b1bfdb;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .tabs button.active {
+      background: #467af6;
+      color: white;
+      box-shadow: inset 0 1px #ffffff38;
+    }
+    .lower {
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 18px;
+    }
+    .setting {
+      padding: 14px 0;
+      border-top: 1px solid var(--edge);
+      min-height: 53px;
+    }
+    .setting:last-child {
+      padding-bottom: 0;
+    }
+    .heading {
+      margin-bottom: 17px;
+    }
+    input[type="checkbox"] {
+      appearance: none;
+      width: 38px;
+      height: 22px;
+      border-radius: 20px;
+      background: #394354;
+      cursor: pointer;
+      margin: 0;
+      transition: 0.2s;
+      flex: none;
+    }
+    input:before {
+      content: "";
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      margin: 3px;
+      border-radius: 100%;
+      transition: 0.2s;
+    }
+    input:checked {
+      background: #5086ff;
+    }
+    input:checked:before {
+      transform: translateX(16px);
+    }
+    .link {
+      background: transparent;
+      border: none;
+      color: #8ab1ff;
+      padding: 3px;
+      font-size: 13px;
+    }
+    .items {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .items button {
+      font-size: 13px;
+    }
+    #view {
+      animation: appear 0.24s ease-out;
+    }
+    .panel + .panel:not(.stat) {
+      margin-top: 18px;
+    }
+    .lower .panel + .panel {
+      margin-top: 0;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0.2;
+        transform: translateY(5px);
+      }
+    }
+    .actions button {
+      width: 100%;
+      background: none;
+      border: 0;
+      border-top: 1px solid var(--edge);
+      border-radius: 0;
+      text-align: left;
+      padding: 15px 0;
+      gap: 13px;
+      font-weight: 400;
+    }
+    .actions svg:first-child {
+      color: #8da8d5;
+    }
+    .actions svg:last-child {
+      margin-left: auto;
+      color: #8693ac;
+      width: 16px;
+    }
+    .actions button:last-child {
+      padding-bottom: 0;
+    }
+    select {
+      max-width: 60%;
+      background: #202938;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+      color: #cbd8ef;
+    }
+    dialog {
+      background: #151c28;
+      border: 1px solid #344057;
+      color: inherit;
+      border-radius: 16px;
+      padding: 26px;
+      width: min(470px, 94%);
+    }
+    dialog::backdrop {
+      background: #0009;
+      backdrop-filter: blur(6px);
+    }
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #26334a;
+      border: 1px solid #48608a;
+      border-radius: 10px;
+      padding: 12px 20px;
+      box-shadow: 0 12px 30px #0006;
+      max-width: 95%;
+      z-index: 4;
+    }
+    #toast:empty {
+      display: none;
+    }
+    .center {
+      max-width: 540px;
+      margin: 10vh auto;
+      padding: 24px;
+    }
+    .center .brand {
+      margin-bottom: 22px;
+    }
+    .center h1 {
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1050px) {
+      aside {
+        width: 78px;
+        padding: 24px 12px;
+      }
+      .brand span,
+      aside small,
+      aside button span,
+      aside .bottom {
+        display: none;
+      }
+      aside button {
+        justify-content: center;
+      }
+      .brand {
+        justify-content: center;
+      }
+      main {
+        margin-left: 78px;
+      }
+      .hero svg.art {
+        right: -5%;
+      }
+    }
+    @media (max-width: 790px) {
+      .lower {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        gap: 7px;
+      }
+      .stat {
+        padding: 14px;
+      }
+      .chart {
+        position: static;
+        width: 100%;
+        height: 38px;
+        display: block;
+      }
+      .stat strong {
+        font-size: 23px;
+      }
+      .hero svg.art {
+        right: -10%;
+        top: -12%;
+      }
+      header {
+        flex-wrap: wrap;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .stat {
+        padding: 12px;
+      }
+      .hero {
+        padding: 20px;
+      }
+      .hero p {
+        font-size: 13px;
+      }
+      .tabs button {
+        padding: 8px;
+      }
+      .setting {
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 600px) {
+      aside {
+        position: static;
+        flex-direction: row;
+        width: 100%;
+        padding: 8px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--edge);
+      }
+      nav {
+        display: flex;
+      }
+      aside button,
+      nav button,
+      aside > button {
+        width: auto;
+        margin: 0;
+        padding: 10px;
+      }
+      aside .brand {
+        margin: 0;
+      }
+      main {
+        margin: 0;
+        padding: 18px 12px;
+      }
+      header {
+        gap: 13px;
+        margin-bottom: 15px;
+      }
+      header p {
+        display: none;
+      }
+      header h1 {
+        font-size: 23px;
+      }
+      header button {
+        padding: 8px;
+        font-size: 13px;
+      }
+      .stat .metric {
+        font-size: 12px;
+        gap: 5px;
+      }
+      .metric svg {
+        width: 15px;
+      }
+      .stat small {
+        font-size: 10px;
+      }
+      .stat {
+        padding: 9px;
+      }
+      .hero svg.art {
+        opacity: 0.6;
+        right: -6%;
+        top: -15%;
+      }
+      .hero h2 {
+        font-size: 24px;
+      }
+      .tabs button {
+        font-size: 12px;
+        padding: 8px 6px;
+      }
+      .hero {
+        padding: 17px;
+      }
+      .badge {
+        font-size: 11px;
+      }
+      .setting {
+        flex-wrap: wrap;
+      }
+      select {
+        max-width: 100%;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <body>
+    <div id="app"></div>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const shapes = [
+        "M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z",
+        "M3 7h3m5 0h10M3 17h10m5 0h3M6 4h5v6H6zM13 14h5v6h-5z",
+        "M13 2 4 14h7l-1 8 10-13h-8z",
+        "M3 18V6m0 12h18M6 14l4-5 4 3 6-7",
+        "M3 7h18v13H3zM8 7V4h8v3M3 12h18m-11 0v2h4v-2",
+        "M4 11a8 8 0 1 1 2 7M4 5v6h6M12 8v5l3 2",
+        "M10 4H4v16h6M8 12h13m-5-5 5 5-5 5",
+        "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
+        "M2 6h20v11H2zM5 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m4-2v2m4-2v2",
+        "M2 5h20v13H2zM8 21h8M12 18v3M6 14l4-4 3 2 4-4",
+        "M5 19 19 5M6 5h13v13",
+        "M4 12h16M14 6l6 6-6 6",
+        "M3 16 9 6h5L8 16z M12 16l6-10h4l-6 10z",
+        "M4 8h16l2 11H2zM8 5h8M7 13h4M9 11v4m7-3h.1m2 2h.1",
+        "M4 12h16M12 4v16",
+      ];
+      const icon = (i) =>
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        shapes[i] +
+        '"/></svg>';
+      const brand =
+        '<div class="brand"><div class="mark">' +
+        icon(12) +
+        "</div><span>Windows Optimizer<small>by vbqu</small></span></div>";
+      function chip() {
+        let traces = "",
+          pins = "",
+          layers = "";
+        for (let i = -5; i <= 5; i++) {
+          let n = i * 15;
+          traces +=
+            '<path d="M75 ' +
+            n +
+            "h45l35 " +
+            i * 5 +
+            "h150 M-75 " +
+            n +
+            "h-45l-35 " +
+            -i * 5 +
+            'h-150"/><circle cx="120" cy="' +
+            n +
+            '" r="2" fill="#6ba6ff"/>';
+          pins +=
+            '<path d="M90 ' +
+            n +
+            "h13 M-90 " +
+            n +
+            "h-13 M" +
+            n +
+            " 90v13 M" +
+            n +
+            ' -90v-13"/>';
+        }
+        for (let y of [42, 23, 4])
+          layers +=
+            '<g transform="translate(0 ' +
+            y +
+            ')"><rect x="-90" y="-90" width="180" height="180" rx="19" fill="#0c245d" stroke="#3567d7" stroke-width="4"/><rect x="-90" y="-98" width="180" height="180" rx="19" fill="url(#surface)" stroke="#8ac4ff" stroke-width="2"/></g>';
+        return (
+          '<svg class="art" viewBox="0 0 440 250" fill="none"><defs><linearGradient id="surface" x2="1" y2="1"><stop stop-color="#7ac6ff"/><stop offset=".46" stop-color="#3679fe"/><stop offset="1" stop-color="#142e88"/></linearGradient><radialGradient id="glow"><stop stop-color="#147aff"/><stop offset="1" stop-color="#145aff" stop-opacity="0"/></radialGradient></defs><ellipse cx="221" cy="135" rx="216" ry="116" fill="url(#glow)"/><g transform="translate(220 142) scale(1 .54) rotate(45)"><g stroke="#4688f8" opacity=".48">' +
+          traces +
+          '<g transform="rotate(90)">' +
+          traces +
+          '</g></g><g stroke="#a8d7ff" stroke-width="5">' +
+          pins +
+          '</g></g><g transform="translate(220 95) scale(1 .54) rotate(45)">' +
+          layers +
+          '<rect x="-79" y="-84" width="158" height="158" rx="13" stroke="#d7efff" opacity=".45"/><path fill="white" d="M-44 25 -11-36H9L-24 25zM-12 25 21-36h20L8 25z"/></g></svg>'
+        );
+      }
+      const demo = location.protocol === "file:",
+        token = location.hash.slice(1) || sessionStorage.getItem("key");
+      if (!demo && token) {
+        sessionStorage.setItem("key", token);
+        history.replaceState(null, "", "/");
+      }
+      const names = [
+          "Overview",
+          "Desktop effects",
+          "Power",
+          "Compare",
+          "Toolbox",
+          "Recovery",
+        ],
+        labels = [
+          "Animate controls inside windows",
+          "Animate menus",
+          "Slide open drop-down lists",
+          "Smooth scrolling in list boxes",
+          "Animate tooltips",
+          "Show menu shadows",
+          "Show window contents while dragging",
+        ],
+        plans = ["Balanced", "High performance", "Power saver"],
+        floors = [5, 10, 25, 50, 75, 100],
+        profiles = ["Gaming", "Performance", "Battery saver", "Custom"],
+        descriptions = [
+          "Reduce five animation effects and keep your current power plan.",
+          "Reduce motion and shadows. Request High performance.",
+          "Reduce motion and request the Power saver plan.",
+          "Choose your own desktop effects and power settings.",
+        ],
+        shortcuts = [
+          "Startup apps",
+          "Storage & cleanup",
+          "Game Mode",
+          "Graphics preferences",
+          "Power & sleep",
+          "Installed apps",
+          "Diagnostics",
+          "App permissions",
+          "Backup folder",
+        ];
+      let base,
+        flags,
+        plan = 0,
+        floor = 0,
+        profile = 0,
+        tab = 0,
+        toastTimer,
+        stopped = false,
+        busy = false,
+        gpuEnabled = demo,
+        historyData = [[], [], []],
+        gpu = null,
+        baseline = null,
+        run = null,
+        comparison = "",
+        report = "",
+        metricsText = "",
+        step = 0;
+      function notify(s) {
+        clearTimeout(toastTimer);
+        $("toast").textContent = s;
+        toastTimer = setTimeout(() => ($("toast").textContent = ""), 4700);
+      }
+      async function api(action, options = {}) {
+        if (demo) {
+          if (action === "init")
+            return {
+              effects: Array(7).fill(true),
+              ok: Array(9).fill(true),
+              plan: "Balanced",
+              floor: "5%",
+              cpuName: "AMD Ryzen 7 5700X",
+            };
+          if (action === "quit") return {};
+          if (action === "save") {
+            localStorage.setItem("previewEffects", JSON.stringify(flags));
+            return {};
+          }
+          if (action === "load") {
+            const effects = JSON.parse(localStorage.getItem("previewEffects"));
+            if (!effects) throw Error("Save a custom preset first.");
+            return { effects };
+          }
+          if (action === "metrics") {
+            step++;
+            return {
+              cpu: sample(0, step),
+              ram: sample(1, step),
+              text: "CPU     /    RAM     /    Windows drive   218 GiB free",
+            };
+          }
+          if (action === "gpu")
+            return {
+              gpu: {
+                name: "NVIDIA GeForce RTX 3060",
+                temp: 54,
+                memory: 2480,
+                load: sample(2, step),
+              },
+            };
+          if (["hardware", "drives", "startup", "temp"].includes(action))
+            return {
+              text: "Demo only · Run WindowsOptimizer.exe to inspect your PC.",
+            };
+          throw Error("Preview only. No changes were made.");
+        }
+        const r = await fetch("/local", {
+          method: "POST",
+          headers: { "X-Session": token, "Content-Type": "application/json" },
+          body: JSON.stringify({ action, ...options }),
+        });
+        if (!r.ok) throw Error("Session ended. Reopen Windows Optimizer.");
+        const data = await r.json();
+        if (data.error) throw Error(data.error);
+        return data;
+      }
+      function sample(i, t) {
+        return Math.round(
+          [22, 48, 36][i] +
+            [7, 3, 10][i] *
+              (Math.sin(t * 0.58 + i) +
+                0.7 * Math.cos(t * 1.41) +
+                0.55 * Math.cos(t * 2.7 + i)),
+        );
+      }
+      function btn(action, text, i, css = "", disabled = false) {
+        return (
+          '<button data-do="' +
+          action +
+          '" class="' +
+          css +
+          '" ' +
+          (disabled ? "disabled" : "") +
+          ">" +
+          (i == null ? "" : icon(i)) +
+          text +
+          "</button>"
+        );
+      }
+      function reset(state) {
+        base = state;
+        flags = [...base.effects];
+        plan = floor = 0;
+      }
+      function changes() {
+        const list = [];
+        flags.forEach((v, i) => {
+          if (base.ok[i] && v !== base.effects[i])
+            list.push(labels[i] + "   " + (v ? "Off → On" : "On → Off"));
+        });
+        if (plan && plans[plan - 1] !== base.plan)
+          list.push("Power plan   " + base.plan + " → " + plans[plan - 1]);
+        if (floor && floors[floor - 1] + "%" !== base.floor)
+          list.push(
+            "CPU minimum   " + base.floor + " → " + floors[floor - 1] + "%",
+          );
+        return list;
+      }
+      function pending() {
+        let n = changes().length;
+        $("review").textContent = n
+          ? "Review changes (" + n + ")"
+          : "Review changes";
+        $("review").disabled = !n || !!run;
+      }
+      function showReview() {
+        $("modal").innerHTML =
+          "<h2>Review changes</h2><p>" +
+          (demo
+            ? "Preview only. No settings will be written."
+            : "A backup will be saved after you confirm in Windows.") +
+          '</p><pre></pre><div class="items">' +
+          btn("close", "Cancel") +
+          btn(
+            "apply",
+            demo ? "Preview only" : "Continue to Windows",
+            null,
+            "primary",
+            demo,
+          ) +
+          "</div>";
+        $("modal").querySelector("pre").textContent = changes().join("\n\n");
+        $("modal").showModal();
+      }
+      function heading(t, extra = "") {
+        return (
+          '<div class="flex split heading"><h2>' +
+          t +
+          "</h2>" +
+          extra +
+          "</div>"
+        );
+      }
+      function effects(n) {
+        return labels
+          .slice(0, n)
+          .map(
+            (s, i) =>
+              '<label class="setting">' +
+              s +
+              (base.ok[i] ? "" : " · unavailable") +
+              '<input type="checkbox" role="switch" data-flag="' +
+              i +
+              '" ' +
+              (flags[i] ? "checked " : "") +
+              (base.ok[i] ? "" : "disabled") +
+              "></label>",
+          )
+          .join("");
+      }
+      function shortcut(i, j) {
+        return btn("open" + i, shortcuts[i] + icon(10), j);
+      }
+      function dashboard() {
+        return (
+          '<div class="grid">' +
+          ["CPU", "Memory", "GPU"]
+            .map(
+              (v, i) =>
+                '<div class="panel stat" style="--accent:' +
+                ["#709fff", "#a98aff", "#4cdebe"][i] +
+                '"><div class="metric">' +
+                icon(7 + i) +
+                v +
+                '</div><strong id="val' +
+                i +
+                '">—</strong><svg class="chart" id="chart' +
+                i +
+                '" viewBox="0 0 170 65" preserveAspectRatio="none"></svg><small id="desc' +
+                i +
+                '"></small></div>',
+            )
+            .join("") +
+          '</div><section class="hero">' +
+          chip() +
+          '<div class="eyebrow">Quick profiles</div><h2>' +
+          profiles[profile] +
+          "</h2><p>" +
+          descriptions[profile] +
+          '</p><div class="tabs">' +
+          profiles
+            .map((p, i) =>
+              btn("profile" + i, p, null, i === profile ? "active" : ""),
+            )
+            .join("") +
+          '</div><div class="items">' +
+          btn(
+            "stage",
+            profile === 3 ? "Customize" : "Stage profile",
+            null,
+            "primary",
+          ) +
+          btn("tab2", "Power settings") +
+          '</div></section><div class="lower"><section class="panel">' +
+          heading(
+            "Desktop effects",
+            btn("tab1", "View all " + icon(11), null, "link"),
+          ) +
+          effects(3) +
+          '</section><section class="panel actions">' +
+          heading("Quick access") +
+          shortcut(2, 13) +
+          shortcut(0, 2) +
+          shortcut(1, 4) +
+          '</section></div><div class="items">' +
+          btn(
+            "gpu",
+            gpuEnabled ? "Stop GPU monitoring" : "Enable GPU monitoring",
+            9,
+          ) +
+          btn("reset", "Reload settings", 5) +
+          "</div>"
+        );
+      }
+      function select(id, label, opts, value, index) {
+        return (
+          '<label class="setting">' +
+          label +
+          '<select id="' +
+          id +
+          '" ' +
+          (base.ok[index] ? "" : "disabled") +
+          ">" +
+          [
+            "Keep current (" +
+              (base.ok[index] ? base[id] : "unavailable") +
+              ")",
+            ...opts,
+          ]
+            .map(
+              (t, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (value === i ? "selected" : "") +
+                ">" +
+                t +
+                "</option>",
+            )
+            .join("") +
+          "</select></label>"
+        );
+      }
+      function content() {
+        switch (tab) {
+          case 0:
+            return dashboard();
+          case 1:
+            return (
+              '<section class="panel">' +
+              heading(
+                "Animations & appearance",
+                btn("reduce", "Reduce motion", null, "link"),
+              ) +
+              effects(7) +
+              '<div class="items">' +
+              btn("save", "Save selection") +
+              btn("load", "Load preset") +
+              btn("reset", "Reload settings") +
+              "</div><p>Custom presets include all seven effects. Power settings stay separate.</p></section>"
+            );
+          case 2:
+            return (
+              '<section class="panel">' +
+              heading("Power settings") +
+              select("plan", "Power plan", plans, plan, 7) +
+              select(
+                "floor",
+                "Minimum CPU on AC",
+                floors.map((n) => n + "%"),
+                floor,
+                8,
+              ) +
+              '<p>Change the plan and minimum separately. Higher minimums may increase heat and power use. Plans must exist on this PC.</p><div class="items">' +
+              shortcut(4, 2) +
+              "</div></section>"
+            );
+          case 3:
+            return (
+              '<section class="panel">' +
+              heading("CPU & memory") +
+              '<p>Keep the same workload running for both tests. Each test averages five readings over about ten seconds. These are utilization figures, not FPS.</p><pre id="result"></pre><div class="items">' +
+              btn(
+                "measure",
+                baseline ? "Compare" : "Capture baseline",
+                3,
+                "primary",
+                !!run,
+              ) +
+              btn("clear", "Reset readings") +
+              "</div></section>"
+            );
+          case 4:
+            return (
+              '<section class="panel">' +
+              heading("System reports") +
+              '<p>Read-only checks. The temporary file scan covers up to 10,000 top-level entries and deletes nothing.</p><div class="items">' +
+              ["Hardware", "Startup entries", "Drive space", "Scan temp"]
+                .map((v, i) =>
+                  btn(["hardware", "startup", "drives", "temp"][i], v),
+                )
+                .join("") +
+              '</div><pre id="report"></pre></section><section class="panel">' +
+              heading("Windows Settings") +
+              '<p>Changes in Windows Settings are outside Undo.</p><div class="items">' +
+              shortcuts
+                .slice(0, 8)
+                .map((_, i) => shortcut(i))
+                .join("") +
+              "</div></section>"
+            );
+          case 5:
+            return (
+              '<section class="panel">' +
+              heading("Restore settings") +
+              '<p>Review the latest backup in Windows before restoring. This resets pending edits. Restored backups are archived.</p><div class="items">' +
+              btn("undo", "Undo last change", 5, "primary", !!run) +
+              shortcut(8, 4) +
+              "</div></section>"
+            );
+        }
+      }
+      function draw() {
+        $("app").innerHTML =
+          "<aside>" +
+          brand +
+          "<nav><small>Workspace</small>" +
+          names
+            .map(
+              (n, i) =>
+                (i === 4 ? "<small>System</small>" : "") +
+                '<button title="' +
+                n +
+                '" aria-label="' +
+                n +
+                '" class="' +
+                (tab === i ? "active" : "") +
+                '" data-do="tab' +
+                i +
+                '">' +
+                icon(i) +
+                "<span>" +
+                n +
+                "</span></button>",
+            )
+            .join("") +
+          '</nav><div class="bottom">Windows Optimizer · 3.0</div><button title="Exit" aria-label="Exit" data-do="quit">' +
+          icon(6) +
+          "<span>Exit</span></button></aside><main><header><div><h1>" +
+          names[tab] +
+          '</h1><p id="subtitle"></p></div><div class="flex"><span class="badge ' +
+          (demo ? "demo" : "") +
+          '">' +
+          (demo ? "Demo data" : "Local session") +
+          '</span><button class="primary" data-do="review" id="review"></button></div></header><div id="view">' +
+          content() +
+          "</div></main>";
+        pending();
+        update();
+      }
+      function update() {
+        if (!$("subtitle")) return;
+        $("subtitle").textContent = [
+          "Current plan · " +
+            (base.ok[7] ? base.plan : "Unavailable") +
+            (metricsText ? "   /   " + metricsText : ""),
+          "Enabled switches keep the corresponding effect on.",
+          "Review changes before switching plans.",
+          "Measure before and after a change.",
+          "Inspect this PC and open Windows settings.",
+          "Manage local backups.",
+        ][tab];
+        if (tab === 3) $("result").textContent = comparison;
+        if (tab === 4) $("report").textContent = report;
+        if (tab !== 0) return;
+        historyData.forEach((arr, i) => {
+          const v = arr.at(-1),
+            node = $("chart" + i);
+          $("val" + i).textContent = v >= 0 ? v + "%" : "—";
+          let desc = [
+            base.cpuName || "Processor load",
+            "Physical memory in use",
+            !gpuEnabled
+              ? "Monitoring off"
+              : gpu
+                ? gpu.name.replace("NVIDIA GeForce ", "") +
+                  " · " +
+                  gpu.temp +
+                  " °C · " +
+                  gpu.memory +
+                  " MiB"
+                : "NVIDIA SMI unavailable",
+          ][i];
+          $("desc" + i).textContent = desc;
+          $("desc" + i).title = desc;
+          if (arr.length < 2) {
+            node.innerHTML = "";
+            return;
+          }
+          const points = arr.map((y, j) => [
+            170 - ((arr.length - 1 - j) * 170) / 35,
+            62 - y * 0.59,
+          ]);
+          let path = "M" + points.join(" L");
+          node.innerHTML =
+            '<defs><linearGradient id="grad' +
+            i +
+            '" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="' +
+            path +
+            " V65 H" +
+            points[0][0] +
+            ' Z" fill="url(#grad' +
+            i +
+            ')"/><path d="' +
+            path +
+            '" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>';
+        });
+      }
+      function add(i, x) {
+        let a = historyData[i];
+        if (!(x >= 0)) {
+          a.length = 0;
+          return;
+        }
+        a.push(Math.round(x));
+        if (a.length > 36) a.shift();
+      }
+      let polling = false;
+      async function poll() {
+        if (stopped || polling || busy) return;
+        polling = true;
+        try {
+          const m = await api("metrics");
+          metricsText = m.text.split("/").pop().trim().replace(/ +/g, " ");
+          add(0, m.cpu);
+          add(1, m.ram);
+          if (run) {
+            if (m.cpu < 0 || m.ram < 0) {
+              run = null;
+              comparison = "Counters unavailable.";
+              draw();
+            } else {
+              run.push([m.cpu, m.ram]);
+              comparison = "Sampling " + run.length + " / 5";
+              if (run.length === 5) {
+                const avg = [0, 1].map(
+                  (i) =>
+                    (run.reduce((a, v) => a + v[i], 0) / 5).toFixed(1) + "%",
+                );
+                comparison =
+                  "CPU   " +
+                  (baseline ? baseline[0] + " → " : "") +
+                  avg[0] +
+                  "\nRAM   " +
+                  (baseline ? baseline[1] + " → " : "") +
+                  avg[1];
+                baseline = baseline || avg;
+                run = null;
+                draw();
+              }
+            }
+          }
+          if (gpuEnabled) {
+            const r = await api("gpu");
+            if (gpuEnabled) {
+              gpu = r.gpu;
+              add(2, gpu ? gpu.load : -1);
+            }
+          }
+          update();
+        } catch (e) {
+          if (!stopped) notify(e.message);
+        } finally {
+          polling = false;
+        }
+      }
+      function center(html) {
+        $("app").innerHTML =
+          '<div class="center"><section class="panel">' +
+          brand +
+          html +
+          "</section></div>";
+      }
+      async function act(a) {
+        if (a.startsWith("tab")) {
+          tab = +a.slice(3);
+          draw();
+          return;
+        }
+        if (a.startsWith("profile")) {
+          profile = +a.slice(7);
+          draw();
+          return;
+        }
+        if (a.startsWith("open")) return api("open", { target: +a.slice(4) });
+        switch (a) {
+          case "stage":
+            if (profile === 3) {
+              tab = 1;
+              break;
+            }
+            reset(await api("init"));
+            for (let i = 0; i < (profile === 1 ? 6 : 5); i++)
+              if (base.ok[i]) flags[i] = false;
+            plan = profile && base.ok[7] ? profile + 1 : 0;
+            notify(
+              changes().length
+                ? "Profile staged. Review before applying."
+                : "No available changes for this profile.",
+            );
+            break;
+          case "reduce":
+            flags = flags.map((v, i) => (i < 5 && base.ok[i] ? false : v));
+            break;
+          case "gpu":
+            gpuEnabled = !gpuEnabled;
+            gpu = null;
+            historyData[2] = [];
+            break;
+          case "review":
+            showReview();
+            return;
+          case "close":
+            $("modal").close();
+            return;
+          case "apply":
+            $("modal").close();
+            reset(await api("apply", { effects: flags, plan, floor }));
+            notify("Changes applied and verified.");
+            break;
+          case "save":
+            await api("save", { effects: flags });
+            notify("Desktop preset saved.");
+            return;
+          case "load": {
+            const s = await api("load");
+            reset(await api("init"));
+            flags = s.effects.map((v, i) => (base.ok[i] ? v : base.effects[i]));
+            profile = 3;
+            notify("Custom preset staged.");
+            break;
+          }
+          case "undo":
+            reset(await api("undo"));
+            notify("Backup archived.");
+            break;
+          case "reset":
+            reset(await api("init"));
+            notify("Settings reloaded.");
+            break;
+          case "measure":
+            run = [];
+            comparison = "Sampling…";
+            break;
+          case "clear":
+            run = baseline = null;
+            comparison = "";
+            break;
+          case "hardware":
+          case "startup":
+          case "drives":
+          case "temp":
+            report = (await api(a)).text;
+            break;
+          case "install":
+            await api("install");
+            center(
+              "<h1>Installed</h1><p>Open Windows Optimizer from the Start menu.</p>" +
+                btn("quit", "Finish"),
+            );
+            return;
+          case "quit":
+            await api("quit");
+            stopped = true;
+            center("<h2>Session ended</h2><p>You can close this window.</p>");
+            window.close();
+            return;
+        }
+        draw();
+      }
+      document.addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-do]");
+        if (!b || busy) return;
+        busy = true;
+        try {
+          await act(b.dataset.do);
+        } catch (err) {
+          notify(err.message);
+        } finally {
+          busy = false;
+        }
+      });
+      document.addEventListener("change", (e) => {
+        let i = e.target.dataset.flag;
+        if (i != null) flags[i] = e.target.checked;
+        else if (e.target.id === "plan") {
+          plan = +e.target.value;
+          if (plan) {
+            floor = 0;
+            $("floor").value = 0;
+          }
+        } else if (e.target.id === "floor") {
+          floor = +e.target.value;
+          if (floor) {
+            plan = 0;
+            $("plan").value = 0;
+          }
+        }
+        pending();
+      });
+      async function start() {
+        const data = await api("init");
+        if (data.setup) {
+          center(
+            '<h1>Install Windows Optimizer</h1><p>Close any running copy before continuing. Setup replaces the existing app for this user and adds a Start menu shortcut.</p><pre id="dir"></pre><div class="items">' +
+              btn("quit", "Cancel") +
+              btn("install", "Install", null, "primary") +
+              "</div>",
+          );
+          $("dir").textContent = data.path;
+          setInterval(() => {
+            if (!stopped) api("ping").catch(() => {});
+          }, 20000);
+          return;
+        }
+        reset(data);
+        if (demo)
+          for (let t = -34; t <= 0; t++)
+            for (let i = 0; i < 3; i++) add(i, sample(i, t));
+        draw();
+        poll();
+        setInterval(poll, 2000);
+      }
+      start().catch((e) => {
+        center(
+          "<h2>Unable to connect</h2><p>Reopen Windows Optimizer or launch with --classic.</p>",
+        );
+        notify(e.message);
+      });
+    </script>
+  </body>
+</html>

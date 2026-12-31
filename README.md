@@ -1,16 +1,24 @@
-# Windows Optimizer 2.1
+# Windows Optimizer 3.0
 
-<img src="overview.gif" width="240" align="right" alt="Illustrated walkthrough of profiles, preview and comparison">
-
-A small native Windows utility for tuning desktop effects and power settings. See the exact changes before applying them and roll back a batch later.
+Review desktop effects and power changes, watch utilization and restore earlier settings on Windows 10 and 11 x64.
 
 **[Download the Windows x64 ZIP](https://github.com/vbqu/Windows-Optimizer/archive/refs/heads/main.zip)** · [Source](main_windows.go) · [MIT](LICENSE) · by [vbqu](https://github.com/vbqu)
 
 > **Preview build** · Cross-compiled for Windows 10 and 11 x64. The transaction tests use a simulated system. The native UI and installer have not yet been verified on Windows. The executable is unsigned.
 
+![Windows Optimizer dashboard with simulated readings](dashboard.png)
+
+## Try the dashboard
+
+Extract the ZIP and open **dashboard.html** directly for an offline demo with sample hardware and simulated graphs. The demo can store a preview preset in your browser. It cannot change Windows settings.
+
+For live data, run **WindowsOptimizer.exe**. It starts a temporary local interface on a random loopback port and opens an Edge app window or your default browser. The app embeds its HTML and needs no internet connection. Click **Exit** to stop it. Closing the window without Exit can leave the process running for up to 90 seconds after the last request. To use the original Win32 interface, run `WindowsOptimizer.exe --classic`.
+
+**Setup.exe** opens a matching installation screen and asks for Windows confirmation before writing the application and Start menu launcher. Keep the filename unchanged.
+
 ## Toolbox
 
-Open **Toolbox** to switch views without losing staged changes. Use **Back to tuning** to return.
+Open **Toolbox** to switch views without losing staged changes. Select **Overview** to return.
 
 | Report | What it shows |
 | --- | --- |
@@ -29,25 +37,25 @@ The reports are local and read-only. Select text and use Ctrl+C to copy. **Stora
 - **Performance** also requests High performance and disables menu shadows.
 - **Battery saver** requests the Power saver plan and reduces animations.
 
-Selecting a profile reloads the system state and replaces any pending selections. You can adjust individual options before confirming. Power plans must exist on your machine.
+Clicking **Stage profile** reloads the system state and replaces any pending selections. You can adjust individual options before confirming. Power plans must exist on your machine.
 
-<br clear="right">
+Choose **Custom** to edit individual switches. Save or load your own preset in **Desktop effects**.
 
 ## Quick start
 
 1. Extract the entire ZIP. Run **WindowsOptimizer.exe** directly or run **Setup.exe** (keep that filename) or use **Install.cmd** to add it to your Start menu.
 2. Check CPU usage, available memory and free space on the Windows drive. The dashboard refreshes every two seconds.
 3. Pick individual effects or use **Reduce motion** to deselect five animation options. Checked effects are enabled.
-4. Choose **Review & apply**. Read the before and after values. The confirmation defaults to No.
-5. Use **Undo last change** to restore the previous batch. Repeat for older batches.
+4. Choose **Review changes** and then **Continue to Windows**. Read the before and after values. The confirmation defaults to No.
+5. Use **Recovery → Undo last change** to restore the previous batch. Repeat for older batches.
 
-Opening the app leaves settings alone. No account, external runtime, network connection or background service is required.
+Opening the app leaves settings alone. The dashboard requires a modern browser. The classic interface works without one.
 
 ## Measure instead of guessing
 
-Click **Baseline** and keep your workload steady for five readings, about ten seconds. Apply a change, repeat the workload and click **Compare**. Both CPU and RAM show average utilization. This measures system load, not FPS or game performance. Background activity can affect results. **Reset readings** clears the in-memory baseline.
+Open **Compare** and click **Capture baseline** and keep your workload steady for five readings, about ten seconds. Apply a change, repeat the workload and click **Compare**. Both CPU and RAM show average utilization. This measures system load, not FPS or game performance. Background activity can affect results. **Reset readings** clears the in-memory baseline.
 
-**GPU snapshot** requests utilization, temperature and memory use on demand from NVIDIA SMI when installed in the Windows system directory. Missing or unsupported counters stay unavailable. The native interface requests rounded corners and a Mica backdrop on supported Windows versions. The illustration above is a walkthrough, not a screenshot.
+**Enable GPU monitoring** polls the first NVIDIA GPU using NVIDIA SMI in the Windows system directory. It shows utilization, temperature and memory in use when supported. Monitoring starts off. Unsupported counters stay unavailable. The classic interface also offers a one-time **GPU snapshot**.
 
 ## Controls
 
@@ -94,3 +102,8 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -ldfl
 ```
 
 [Transaction logic](settings.go) · [Win32 adapter](system_windows.go) · [Tests](settings_test.go)
+
+
+## UI checks
+
+Install Python Playwright and its Chromium browser, then run `python ui_test.py` from the repository root. Set `BRIDGE_TEST=1` to exercise the loopback dashboard and setup against an in-memory Go adapter. Set `SCREENSHOT=1` to regenerate the demo screenshot. Windows system calls and actual installations still require a Windows test machine.
