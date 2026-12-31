@@ -48,7 +48,7 @@ func (windows) read(k int) (value, error) {
 		return v, nil
 	}
 	var b int32
-	ok, _, err := spi.Call(effects[k].get, 0, uintptr(unsafe.Pointer(&b)), 0)
+	ok, _, err := spi.Call(effect(k).get, 0, uintptr(unsafe.Pointer(&b)), 0)
 	if ok == 0 {
 		return value{}, err
 	}
@@ -77,10 +77,10 @@ func (windows) write(k int, v value) error {
 	if v.On {
 		pv = 1
 	}
-	if effects[k].set == 0x25 {
+	if effect(k).set == 0x25 {
 		ui, pv = pv, 0
 	}
-	ok, _, err := spi.Call(effects[k].set, ui, pv, 3)
+	ok, _, err := spi.Call(effect(k).set, ui, pv, 3)
 	if ok == 0 {
 		return err
 	}

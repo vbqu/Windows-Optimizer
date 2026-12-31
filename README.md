@@ -1,5 +1,7 @@
 # Windows Optimizer 3.0
 
+**Windows startup approval** · Both setup and the installed app request UAC approval. Canceling stops startup. A short-lived elevated process verifies approval and exits. The application keeps the permissions of the process that launched it. Windows may request administrator credentials or skip the prompt if already elevated, depending on policy.
+
 Review desktop effects and power changes, watch utilization and restore earlier settings on Windows 10 and 11 x64.
 
 **[Download the Windows x64 ZIP](https://github.com/vbqu/Windows-Optimizer/archive/refs/heads/main.zip)** · [Source](main_windows.go) · [MIT](LICENSE) · by [vbqu](https://github.com/vbqu)
@@ -62,6 +64,7 @@ Open **Compare** and click **Capture baseline** and keep your workload steady fo
 | Area | What you can do |
 | --- | --- |
 | Desktop | Toggle control animations, menus, drop-downs, list scrolling, tooltips, shadows and full-window dragging |
+| Overview extras | Pointer shadow, hiding the pointer while typing, fading selected items, menu hover highlights and keyboard shortcut underlines. These five choices support Undo and stay outside desktop presets. |
 | Power | Keep the current plan, including custom plans, or request Balanced, High performance or Power saver |
 | Processor | Change the active plan's minimum processor state on AC power. Battery policy and maximum state stay untouched |
 | Windows Settings | Open Startup apps, Storage, Game Mode, Graphics, Power or Installed apps for manual review |

@@ -61,15 +61,18 @@ func launchDashboard(setup bool) bool {
 }
 func snapshot() result {
 	var flags [power]bool
+	var extra [len(extras)]bool
 	for i := range current {
 		v, e := sys.read(i)
 		current[i] = v
 		available[i] = e == nil
 		if i < power {
 			flags[i] = v.On
+		} else if i >= extraStart {
+			extra[i-extraStart] = v.On
 		}
 	}
-	return result{"effects": flags, "ok": available, "plan": current[power].label(power), "floor": current[minimum].label(minimum), "cpuName": readCPU()}
+	return result{"extra": extra, "effects": flags, "ok": available, "plan": current[power].label(power), "floor": current[minimum].label(minimum), "cpuName": readCPU()}
 }
 func gpuStats() result {
 	var dir [260]uint16

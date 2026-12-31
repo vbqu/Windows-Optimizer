@@ -29,8 +29,8 @@ type message struct {
 var (
 	instance, root, heading, normal, bold, brush, metrics, active, combo, status uintptr
 	controls                                                                     [power]uintptr
-	current                                                                      [minimum + 1]value
-	available                                                                    [minimum + 1]bool
+	current                                                                      [settingCount]value
+	available                                                                    [settingCount]bool
 	sys                                                                          windows
 	folder                                                                       string
 	busy                                                                         bool
@@ -97,7 +97,7 @@ var levels = []uint32{5, 10, 25, 50, 75, 100}
 
 func refresh() {
 	missing := 0
-	for i := range current {
+	for i := 0; i <= minimum; i++ {
 		v, e := sys.read(i)
 		current[i] = v
 		available[i] = e == nil

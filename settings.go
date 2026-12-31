@@ -28,6 +28,26 @@ var effects = []option{
 const power = 7
 const minimum = power + 1
 
+// Preserve keys 7 and 8 for power settings in existing backups.
+const extraStart = minimum + 1
+
+var extras = [...]option{
+	{"Pointer shadow", 0x101A, 0x101B},
+	{"Hide pointer while typing", 0x1020, 0x1021},
+	{"Fade selected menu items", 0x1014, 0x1015},
+	{"Highlight menus on hover", 0x100E, 0x100F},
+	{"Underline keyboard shortcuts", 0x100A, 0x100B},
+}
+
+const settingCount = extraStart + len(extras)
+
+func effect(k int) option {
+	if k >= extraStart {
+		return extras[k-extraStart]
+	}
+	return effects[k]
+}
+
 type guid struct {
 	A    uint32
 	B, C uint16
@@ -79,7 +99,7 @@ func title(k int) string {
 	if k == minimum {
 		return "CPU minimum on AC, current plan"
 	}
-	return effects[k].label
+	return effect(k).label
 }
 func describe(changes []change) string {
 	var s strings.Builder
@@ -94,7 +114,7 @@ func validate(cs []change) error {
 		return fmt.Errorf("No changes selected")
 	}
 	for _, c := range cs {
-		if c.Key < 0 || c.Key > minimum || seen[c.Key] || c.Before == c.After {
+		if c.Key < 0 || c.Key >= settingCount || seen[c.Key] || c.Before == c.After {
 			return fmt.Errorf("Invalid change list")
 		}
 		seen[c.Key] = true
@@ -105,7 +125,7 @@ func validate(cs []change) error {
 			if c.Key == minimum && c.Before.Scheme != c.After.Scheme {
 				return fmt.Errorf("CPU plan mismatch")
 			}
-			if v.Percent > 100 || c.Key != minimum && v.Percent != 0 || c.Key >= power && (v.Scheme == (guid{}) || v.On) || c.Key < power && v.Scheme != (guid{}) {
+			if v.Percent > 100 || c.Key != minimum && v.Percent != 0 || (c.Key == power || c.Key == minimum) && (v.Scheme == (guid{}) || v.On) || (c.Key < power || c.Key >= extraStart) && v.Scheme != (guid{}) {
 				return fmt.Errorf("Invalid setting value")
 			}
 		}

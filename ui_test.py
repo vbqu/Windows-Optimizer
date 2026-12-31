@@ -91,6 +91,8 @@ if os.getenv('BRIDGE_TEST'):
                     p.reload()
                     p.check('[data-choice="1"]')
                     p.check('[data-choice="5"]')
+                    p.check('[data-extra="0"]')
+                    p.check('[data-extra="1"]')
                     click('tab2')
                     p.select_option('#plan','2')
                     click('tab0')
@@ -98,6 +100,8 @@ if os.getenv('BRIDGE_TEST'):
                     p.get_by_text('Changes applied and verified.').wait_for()
                     assert p.is_disabled('#review')
                     assert p.locator('[data-choice]:checked').count() == 0
+                    assert p.locator('[data-extra]:checked').count() == 0
+                    assert p.get_by_text('Show pointer shadow',exact=True).is_visible()
                     p.get_by_text('Enable menu animations',exact=True).click()
                     assert p.inner_text('#review') == 'Optimize (1)'
                     click('stage')

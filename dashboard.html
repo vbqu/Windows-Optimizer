@@ -779,7 +779,15 @@
           "App permissions",
           "Backup folder",
         ];
-      let base,
+      const extraActions = [
+        ["Pointer shadow", "Remove pointer shadow", "Show pointer shadow"],
+        ["Hide pointer while typing", "Keep pointer visible while typing", "Hide pointer while typing"],
+        ["Menu selection fade", "Disable selection fade", "Enable selection fade"],
+        ["Menu hover highlights", "Disable menu hover highlights", "Highlight menus on hover"],
+        ["Shortcut underlines", "Hide shortcut underlines until Alt", "Always underline shortcuts"],
+      ];
+      let extra,
+        base,
         flags,
         plan = 0,
         floor = 0,
@@ -807,7 +815,8 @@
           if (action === "init")
             return {
               effects: Array(7).fill(true),
-              ok: Array(9).fill(true),
+              extra: [true, false, true, true, false],
+              ok: Array(14).fill(true),
               plan: "Balanced",
               floor: "5%",
               cpuName: "AMD Ryzen 7 5700X",
@@ -881,6 +890,7 @@
       function reset(state) {
         base = state;
         flags = [...base.effects];
+        extra = [...base.extra];
         plan = floor = 0;
       }
       function changes() {
@@ -888,6 +898,10 @@
         flags.forEach((v, i) => {
           if (base.ok[i] && v !== base.effects[i])
             list.push(labels[i] + "   " + (v ? "Off → On" : "On → Off"));
+        });
+        extra.forEach((v, i) => {
+          if (base.ok[9+i] && v !== base.extra[i])
+            list.push(extraActions[i][0] + (v ? "   Off → On" : "   On → Off"));
         });
         if (plan && plans[plan - 1] !== base.plan)
           list.push("Power plan   " + base.plan + " → " + plans[plan - 1]);
@@ -961,6 +975,12 @@
             return '<label class="choice"><input type="checkbox" data-choice="' + i +
               '" ' + (base.ok[i] ? "" : "disabled ") +
               (flags[i] !== base.effects[i] ? "checked" : "") + ">" + label + "</label>";
+          }).join("") + extraActions.map(([name, disable, enable], i) => {
+            const ok = base.ok[9+i];
+            return '<label class="choice"><input type="checkbox" data-extra="' + i +
+              '" ' + (ok ? "" : "disabled ") +
+              (extra[i] !== base.extra[i] ? "checked" : "") + ">" +
+              (ok ? (base.extra[i] ? disable : enable) : name + " · Unavailable") + "</label>";
           }).join("") + '</div><div class="items">' +
           btn("tab2", "Power settings") + btn("tab1", "Desktop presets") + "</div></section>";
       }
@@ -1335,7 +1355,7 @@
             $("app").inert = true;
             $("review").textContent = "Confirm in Windows…";
             try {
-              reset(await api("apply", { effects: flags, plan, floor }));
+              reset(await api("apply", { effects: flags, extra, plan, floor }));
             } finally {
               $("app").inert = false;
               pending();
@@ -1407,7 +1427,10 @@
       document.addEventListener("change", (e) => {
         let i = e.target.dataset.flag;
         const choice = e.target.dataset.choice;
-        if (choice != null) {
+        const index = e.target.dataset.extra;
+        if (index != null) {
+          extra[index] = e.target.checked ? !base.extra[index] : base.extra[index];
+        } else if (choice != null) {
           flags[choice] = e.target.checked ? !base.effects[choice] : base.effects[choice];
         } else if (i != null) flags[i] = e.target.checked;
         else if (e.target.id === "plan") {

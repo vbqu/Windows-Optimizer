@@ -19,6 +19,7 @@ var page []byte
 type request struct {
 	Action      string
 	Effects     []bool
+	Extra       []bool
 	Plan, Floor int
 	Target      int
 }
@@ -112,7 +113,10 @@ func serveDashboard(run func(request) (result, error), launch func(string) bool)
 
 var floors = []uint32{5, 10, 25, 50, 75, 100}
 
-func selected(q request, values [minimum + 1]value, ok [minimum + 1]bool) ([]change, error) {
+func selected(q request, values [settingCount]value, ok [settingCount]bool) ([]change, error) {
+	if len(q.Extra) != 0 && len(q.Extra) != len(extras) {
+		return nil, fmt.Errorf("Invalid pointer and menu choices")
+	}
 	if len(q.Effects) != power || q.Plan < 0 || q.Plan > len(plans) || q.Floor < 0 || q.Floor > len(floors) || q.Plan*q.Floor != 0 {
 		return nil, fmt.Errorf("Choose a plan or CPU minimum separately")
 	}
@@ -132,7 +136,11 @@ func selected(q request, values [minimum + 1]value, ok [minimum + 1]bool) ([]cha
 				next.Percent = floors[q.Floor-1]
 			}
 		default:
-			next.On = q.Effects[i]
+			if i < power {
+				next.On = q.Effects[i]
+			} else if len(q.Extra) > 0 {
+				next.On = q.Extra[i-extraStart]
+			}
 		}
 		if v != next {
 			cs = append(cs, change{i, v, next})
