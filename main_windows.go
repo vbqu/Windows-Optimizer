@@ -54,6 +54,9 @@ func control(class, text string, x, y, w, h, id, style, f uintptr) uintptr {
 	if handle == 0 {
 		panic(err)
 	}
+	if y >= 108 {
+		panels[activePage] = append(panels[activePage], handle)
+	}
 	send.Call(handle, 0x30, f, 1)
 	return handle
 }
@@ -141,8 +144,9 @@ func layout() {
 	bold = font(21, 650)
 	normal = font(18, 400)
 	label("Windows Optimizer", 24, 14, 370, 44, heading)
-	label("2.0   /   by vbqu", 663, 26, 170, 25, normal)
-	button("GPU snapshot", 460, 16, 167, 36)
+	label("2.1   /   vbqu", 705, 26, 120, 25, normal)
+	button("GPU snapshot", 385, 16, 148, 36)
+	toolButton = control("BUTTON", "Toolbox", 542, 16, 148, 34, 69, 0x10000, normal)
 	metrics = label(meters(), 26, 64, 808, 30, normal)
 	label("01    Desktop effects", 26, 108, 360, 29, bold)
 	label("Checked effects are enabled.", 26, 140, 365, 25, normal)
@@ -175,6 +179,7 @@ func layout() {
 	button("Backup folder", 220, 593, 148, 13)
 	button("Review && apply", 619, 593, 195, 14)
 	refresh()
+	initTools()
 }
 func review() {
 	var cs []change
@@ -269,6 +274,10 @@ func command(id int) {
 	}
 	busy = true
 	defer func() { busy = false }()
+	if id >= 69 && id <= 79 {
+		toolAction(id)
+		return
+	}
 	switch id {
 	case 36:
 		if !measurements.running {
@@ -335,6 +344,16 @@ func command(id int) {
 }
 func proc(hwnd uintptr, msg uint32, w, l uintptr) uintptr {
 	switch msg {
+	case 0x8001:
+		select {
+		case text := <-scanResults:
+			scanning = false
+			if reportType == 73 {
+				set(report, text)
+			}
+		default:
+		}
+		return 0
 	case 0x111:
 		if w>>16 == 0 {
 			command(int(w & 0xffff))

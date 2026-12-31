@@ -1,4 +1,4 @@
-# Windows Optimizer 2.0
+# Windows Optimizer 2.1
 
 <img src="overview.gif" width="240" align="right" alt="Illustrated walkthrough of profiles, preview and comparison">
 
@@ -7,6 +7,21 @@ A small native Windows utility for tuning desktop effects and power settings. Se
 **[Download the Windows x64 ZIP](https://github.com/vbqu/Windows-Optimizer/archive/refs/heads/main.zip)** · [Source](main_windows.go) · [MIT](LICENSE) · by [vbqu](https://github.com/vbqu)
 
 > **Preview build** · Cross-compiled for Windows 10 and 11 x64. The transaction tests use a simulated system. The native UI and installer have not yet been verified on Windows. The executable is unsigned.
+
+## Toolbox
+
+Open **Toolbox** to switch views without losing staged changes. Use **Back to tuning** to return.
+
+| Report | What it shows |
+| --- | --- |
+| Hardware | Processor model, logical processors, usable and available RAM, primary display size in logical pixels and uptime |
+| Startup entries | Names in the current user and 64-bit machine Run keys, including potentially disabled entries. This is a partial inventory. Use Startup apps to check status. |
+| Drive space | Free and total space on fixed drive letters |
+| Scan temp | Logical size and count of regular files in the top level of the current user's temporary directory, including a separate total for files modified over seven days ago. The scan stops at 10,000 entries. |
+
+The reports are local and read-only. Select text and use Ctrl+C to copy. **Storage**, **Startup apps**, **Diagnostics** and **App permissions** open Windows Settings for manual review. File age alone does not establish that a file is safe to remove.
+
+**Save selection** remembers the seven checked or unchecked desktop effects in `%LOCALAPPDATA%\Windows Optimizer\desktop.json`. **Load preset** reloads current settings, clears pending power choices and stages the saved effects. Review the changes before applying. Power plans and CPU minimums are excluded from the preset.
 
 ## Pick a starting point
 
@@ -64,7 +79,7 @@ The next priorities are Windows hardware validation, keyboard navigation checks,
 
 ## Build and verify
 
-Run **Build.cmd** from a Windows terminal with Go 1.25.5 or later installed. The project uses only the standard library. The two binaries use identical code. Setup mode is selected by filename. The included binary was built with Go 1.25.5. Compare the output of the following command with [SHA256SUMS](SHA256SUMS) to check file integrity.
+Run **Build.cmd** from a Windows terminal with Go 1.25.5 or later installed. The project uses only the standard library. The two binaries use identical code. Setup mode is selected by filename. The included binary was built with Go 1.27.5. Compare the output of the following command with [SHA256SUMS](SHA256SUMS) to check file integrity.
 
 ```powershell
 Get-FileHash .\WindowsOptimizer.exe -Algorithm SHA256
