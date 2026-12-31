@@ -177,7 +177,7 @@ func layout() {
 	status = label("", 26, 550, 800, 33, normal)
 	button("Undo last change", 26, 593, 181, 12)
 	button("Backup folder", 220, 593, 148, 13)
-	button("Review && apply", 619, 593, 195, 14)
+	button("Optimize", 619, 593, 195, 14)
 	refresh()
 	initTools()
 }
@@ -319,7 +319,7 @@ func command(id int) {
 				tick(i, false)
 			}
 		}
-		set(status, "Motion effects deselected. Review to apply. Power choice unchanged.")
+		set(status, "Motion effects deselected. Click Optimize to apply. Power choice unchanged.")
 	case 11:
 		refresh()
 	case 12:

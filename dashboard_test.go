@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -52,7 +53,10 @@ func TestBrowserFixture(t *testing.T) {
 		case "install", "ping":
 			return result{}, nil
 		case "apply":
-			if len(q.Effects) == 7 && !q.Effects[0] && q.Effects[5] {
+			if slices.Equal(q.Effects, []bool{true, false, true, true, true, false, true}) && q.Plan == 2 && q.Floor == 0 {
+				return result{"effects": q.Effects, "ok": []bool{true, true, true, true, true, true, true, true, true}, "plan": "High performance", "floor": "5%", "cpuName": "Test processor"}, nil
+			}
+			if slices.Equal(q.Effects, []bool{false, false, false, false, false, true, true}) && q.Plan == 0 && q.Floor == 0 {
 				return nil, fmt.Errorf("Fixture received Gaming")
 			}
 		}

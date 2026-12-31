@@ -175,7 +175,14 @@
       max-width: 1530px;
     }
     header {
-      margin-bottom: 25px;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: #0c1019ef;
+      backdrop-filter: blur(14px);
+      padding: 12px 0;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
     }
     h1,
     h2,
@@ -233,6 +240,7 @@
       box-shadow: 0 6px 22px #0001;
     }
     .grid {
+      margin-bottom: 18px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
@@ -336,6 +344,32 @@
       border-top: 1px solid var(--edge);
       min-height: 53px;
     }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .choice {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      padding: 14px;
+      transition: background .16s, border-color .16s;
+    }
+    .choice:hover { background: #ffffff08 }
+    .choice:has(:checked) { background: #477bf71a; border-color: #578affaa }
+    .choice:has(:disabled) { opacity: .55; cursor: default }
+    .choice input[type=checkbox] {
+      appearance: auto;
+      accent-color: #477bf7;
+      width: 18px;
+      height: 18px;
+    }
+    .choice input:before { display: none }
     .setting:last-child {
       padding-bottom: 0;
     }
@@ -866,26 +900,16 @@
       function pending() {
         let n = changes().length;
         $("review").textContent = n
-          ? "Review changes (" + n + ")"
-          : "Review changes";
+          ? "Optimize (" + n + ")"
+          : "Optimize";
+        const clear = document.querySelector("[data-do=discard]");
+        if (clear) clear.disabled = !n;
         $("review").disabled = !n || !!run;
       }
-      function showReview() {
+      function preview() {
         $("modal").innerHTML =
-          "<h2>Review changes</h2><p>" +
-          (demo
-            ? "Preview only. No settings will be written."
-            : "A backup will be saved after you confirm in Windows.") +
-          '</p><pre></pre><div class="items">' +
-          btn("close", "Cancel") +
-          btn(
-            "apply",
-            demo ? "Preview only" : "Continue to Windows",
-            null,
-            "primary",
-            demo,
-          ) +
-          "</div>";
+          "<h2>Preview changes</h2><p>Demo only. Run WindowsOptimizer.exe to apply these settings.</p>" +
+          "<pre></pre>" + btn("close", "Close");
         $("modal").querySelector("pre").textContent = changes().join("\n\n");
         $("modal").showModal();
       }
@@ -918,6 +942,28 @@
       function shortcut(i, j) {
         return btn("open" + i, shortcuts[i] + icon(10), j);
       }
+      function checklist() {
+        const actions = [
+          ["Disable control animations", "Enable control animations"],
+          ["Disable menu animations", "Enable menu animations"],
+          ["Disable drop-down animations", "Enable drop-down animations"],
+          ["Disable smooth list scrolling", "Enable smooth list scrolling"],
+          ["Disable tooltip animations", "Enable tooltip animations"],
+          ["Remove menu shadows", "Show menu shadows"],
+          ["Show outlines while dragging", "Show window contents while dragging"],
+        ];
+        return '<section class="panel">' +
+          heading("Optimizations", btn("discard", "Clear selection", null, "link")) +
+          '<p>Select changes, then click Optimize. You can also add a power setting.</p>' +
+          '<div class="choices">' + actions.map(([disable, enable], i) => {
+            const label = !base.ok[i] ? labels[i] + " · Unavailable" :
+              base.effects[i] ? disable : enable;
+            return '<label class="choice"><input type="checkbox" data-choice="' + i +
+              '" ' + (base.ok[i] ? "" : "disabled ") +
+              (flags[i] !== base.effects[i] ? "checked" : "") + ">" + label + "</label>";
+          }).join("") + '</div><div class="items">' +
+          btn("tab2", "Power settings") + btn("tab1", "Desktop presets") + "</div></section>";
+      }
       function dashboard() {
         return (
           '<div class="grid">' +
@@ -938,7 +984,7 @@
                 '"></small></div>',
             )
             .join("") +
-          '</div><section class="hero">' +
+          '</div>' + checklist() + '<section class="hero">' +
           chip() +
           '<div class="eyebrow">Quick profiles</div><h2>' +
           profiles[profile] +
@@ -957,19 +1003,12 @@
             null,
             "primary",
           ) +
-          btn("tab2", "Power settings") +
-          '</div></section><div class="lower"><section class="panel">' +
-          heading(
-            "Desktop effects",
-            btn("tab1", "View all " + icon(11), null, "link"),
-          ) +
-          effects(3) +
-          '</section><section class="panel actions">' +
+          '</div></section><section class="panel actions">' +
           heading("Quick access") +
           shortcut(2, 13) +
           shortcut(0, 2) +
           shortcut(1, 4) +
-          '</section></div><div class="items">' +
+          '</section><div class="items">' +
           btn(
             "gpu",
             gpuEnabled ? "Stop GPU monitoring" : "Enable GPU monitoring",
@@ -1284,15 +1323,23 @@
             gpu = null;
             historyData[2] = [];
             break;
-          case "review":
-            showReview();
-            return;
+          case "discard":
+            reset(base);
+            break;
           case "close":
             $("modal").close();
             return;
-          case "apply":
-            $("modal").close();
-            reset(await api("apply", { effects: flags, plan, floor }));
+          case "review":
+            if (run || !changes().length) return;
+            if (demo) return preview();
+            $("app").inert = true;
+            $("review").textContent = "Confirm in Windows…";
+            try {
+              reset(await api("apply", { effects: flags, plan, floor }));
+            } finally {
+              $("app").inert = false;
+              pending();
+            }
             notify("Changes applied and verified.");
             break;
           case "save":
@@ -1359,7 +1406,10 @@
       });
       document.addEventListener("change", (e) => {
         let i = e.target.dataset.flag;
-        if (i != null) flags[i] = e.target.checked;
+        const choice = e.target.dataset.choice;
+        if (choice != null) {
+          flags[choice] = e.target.checked ? !base.effects[choice] : base.effects[choice];
+        } else if (i != null) flags[i] = e.target.checked;
         else if (e.target.id === "plan") {
           plan = +e.target.value;
           if (plan) {

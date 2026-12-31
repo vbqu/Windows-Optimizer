@@ -29,7 +29,7 @@ Open **Toolbox** to switch views without losing staged changes. Select **Overvie
 
 The reports are local and read-only. Select text and use Ctrl+C to copy. **Storage**, **Startup apps**, **Diagnostics** and **App permissions** open Windows Settings for manual review. File age alone does not establish that a file is safe to remove.
 
-**Save selection** remembers the seven checked or unchecked desktop effects in `%LOCALAPPDATA%\Windows Optimizer\desktop.json`. **Load preset** reloads current settings, clears pending power choices and stages the saved effects. Review the changes before applying. Power plans and CPU minimums are excluded from the preset.
+**Save selection** remembers the seven desktop effect states in `%LOCALAPPDATA%\Windows Optimizer\desktop.json`. **Load preset** reloads current settings, clears pending power choices and stages the saved effects. Review the changes before applying. Power plans and CPU minimums are excluded from the preset.
 
 ## Pick a starting point
 
@@ -45,8 +45,8 @@ Choose **Custom** to edit individual switches. Save or load your own preset in *
 
 1. Extract the entire ZIP. Run **WindowsOptimizer.exe** directly or run **Setup.exe** (keep that filename) or use **Install.cmd** to add it to your Start menu.
 2. Check CPU usage, available memory and free space on the Windows drive. The dashboard refreshes every two seconds.
-3. Pick individual effects or use **Reduce motion** to deselect five animation options. Checked effects are enabled.
-4. Choose **Review changes** and then **Continue to Windows**. Read the before and after values. The confirmation defaults to No.
+3. On **Overview**, check each change you want. Add a power setting in **Power** if needed. **Clear selection** discards all pending edits. In **Desktop effects**, switches show the desired on/off state.
+4. Click **Optimize** once to review the selected batch in Windows. Read the before and after values. The confirmation defaults to No.
 5. Use **Recovery → Undo last change** to restore the previous batch. Repeat for older batches.
 
 Opening the app leaves settings alone. The dashboard requires a modern browser. The classic interface works without one.

@@ -16,10 +16,29 @@ with sync_playwright() as pw:
     p.evaluate("Promise.all(document.getAnimations().map(a=>a.finished))")
     if os.getenv('SCREENSHOT'):
         p.screenshot(path='dashboard.png',full_page=True)
+    assert p.is_disabled('#review')
+    assert p.locator('[data-choice]:checked').count() == 0
+    p.get_by_text("Disable menu animations",exact=True).click()
+    p.check('[data-choice="5"]')
+    assert p.inner_text('#review') == 'Optimize (2)'
+    click('tab2')
+    p.select_option('#plan','2')
+    click('tab0')
+    assert p.locator('[data-choice]:checked').count() == 2
+    assert p.inner_text('#review') == 'Optimize (3)'
+    click('review')
+    preview = p.inner_text('#modal pre')
+    assert 'Animate menus' in preview and 'Show menu shadows' in preview and 'High performance' in preview
+    assert 'Animate tooltips' not in preview
+    click('close')
+    p.uncheck('[data-choice="5"]')
+    assert p.inner_text('#review') == 'Optimize (2)'
+    click('discard')
+    assert p.is_disabled('#review')
     click('stage')
     assert '(5)' in p.inner_text('#review')
     click('review')
-    assert p.is_disabled('[data-do=apply]')
+    assert 'Demo only' in p.inner_text('#modal')
     click('close')
     click('profile1')
     click('stage')
@@ -70,9 +89,19 @@ if os.getenv('BRIDGE_TEST'):
                 if mode == 'dashboard':
                     p.get_by_text('Test processor').wait_for()
                     p.reload()
+                    p.check('[data-choice="1"]')
+                    p.check('[data-choice="5"]')
+                    click('tab2')
+                    p.select_option('#plan','2')
+                    click('tab0')
+                    click('review')
+                    p.get_by_text('Changes applied and verified.').wait_for()
+                    assert p.is_disabled('#review')
+                    assert p.locator('[data-choice]:checked').count() == 0
+                    p.get_by_text('Enable menu animations',exact=True).click()
+                    assert p.inner_text('#review') == 'Optimize (1)'
                     click('stage')
                     click('review')
-                    click('apply')
                     p.get_by_text('Fixture received Gaming').wait_for()
                 else:
                     click('install')
